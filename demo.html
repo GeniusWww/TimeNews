@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>江苏要闻速递 - 验证 Demo</title>
+<style>
+  :root {
+    --red: #C41E3A;
+    --red-dark: #8B0000;
+    --gold: #D4A843;
+    --bg: #f5f5f5;
+    --card-bg: #fff;
+    --text: #1a1a1a;
+    --text-secondary: #666;
+    --border: #e0e0e0;
+    --shadow: 0 2px 8px rgba(0,0,0,0.08);
+    --radius: 12px;
+    --primary-font: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: var(--primary-font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ===== Header ===== */
+  .header {
+    background: var(--red);
+    color: #fff;
+    padding: 0 5%;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(196,30,58,0.3);
+  }
+  .header h1 { font-size: 1.2rem; font-weight: 600; }
+  .header .badge {
+    background: rgba(255,255,255,0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+  }
+
+  /* ===== File Input Zone ===== */
+  .upload-zone {
+    margin: 20px 5%;
+    padding: 32px;
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    text-align: center;
+    background: var(--card-bg);
+    transition: border-color 0.3s;
+  }
+  .upload-zone:hover { border-color: var(--red); }
+  .upload-zone input { display: none; }
+  .upload-zone label {
+    cursor: pointer;
+    color: var(--red);
+    font-weight: 600;
+    text-decoration: underline;
+  }
+  .upload-zone .hint { color: var(--text-secondary); font-size: 0.85rem; margin-top: 8px; }
+
+  /* ===== Tab Bar ===== */
+  .tab-bar {
+    margin: 0 5%;
+    display: flex;
+    gap: 4px;
+    border-bottom: 2px solid var(--border);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab-btn {
+    padding: 10px 20px;
+    border: none;
+    background: none;
+    font-size: 0.95rem;
+    cursor: pointer;
+    color: var(--text-secondary);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    white-space: nowrap;
+    font-family: inherit;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .tab-btn.active { color: var(--red); border-bottom-color: var(--red); font-weight: 600; }
+  .tab-btn .count { font-size: 0.75rem; margin-left: 4px; opacity: 0.7; }
+
+  /* ===== Main Content ===== */
+  .main-content {
+    display: flex;
+    gap: 24px;
+    margin: 20px 5%;
+    min-height: 60vh;
+  }
+
+  /* ===== News List ===== */
+  .news-list-panel {
+    flex: 1;
+    min-width: 0;
+  }
+  .news-list { list-style: none; }
+  .news-item {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: transform 0.15s, box-shadow 0.15s;
+    border-left: 3px solid transparent;
+  }
+  .news-item:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+  .news-item.selected { border-left-color: var(--red); background: #fff5f5; }
+  .news-item .date {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    min-width: 44px;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .news-item .date .day { font-size: 1.3rem; font-weight: 700; color: var(--red); display: block; }
+  .news-item .title {
+    flex: 1;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .news-item .actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .news-item .btn {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-family: inherit;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .news-item .btn:hover { border-color: var(--red); color: var(--red); }
+  .news-item .btn-card { background: var(--red); color: #fff; border-color: var(--red); }
+  .news-item .btn-card:hover { background: var(--red-dark); }
+
+  /* ===== Card Preview Panel (PC) ===== */
+  .card-panel {
+    width: 380px;
+    flex-shrink: 0;
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 80px;
+    align-self: flex-start;
+  }
+  .card-panel h3 { font-size: 1rem; margin-bottom: 16px; color: var(--text-secondary); }
+  .card-preview {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #fafafa;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .card-preview img, .card-preview canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .card-preview .placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ccc;
+    font-size: 0.9rem;
+  }
+  .card-config { display: flex; flex-direction: column; gap: 12px; }
+  .card-config label { font-size: 0.8rem; color: var(--text-secondary); display: block; margin-bottom: 4px; }
+  .card-config select, .card-config input {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-family: inherit;
+  }
+  .btn-download {
+    width: 100%;
+    padding: 12px;
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+    transition: background 0.2s;
+  }
+  .btn-download:hover { background: var(--red-dark); }
+  .btn-download:disabled { background: #ccc; cursor: not-allowed; }
+
+  /* ===== Empty / Error States ===== */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-secondary);
+  }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 16px; }
+  .empty-state p { margin: 8px 0; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #333;
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    z-index: 999;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 768px) {
+    .header h1 { font-size: 1rem; }
+    .main-content { flex-direction: column; }
+    .card-panel {
+      width: 100%;
+      position: static;
+    }
+    .news-item { padding: 12px 14px; }
+    .news-item .title { font-size: 0.9rem; }
+    .news-item .btn { padding: 4px 10px; font-size: 0.75rem; }
+    .tab-btn { padding: 8px 14px; font-size: 0.85rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🍃 江苏要闻速递</h1>
+  <span class="badge">验证 Demo</span>
+</div>
+
+<!-- 文件加载区（初次或重新选择 HTML 文件） -->
+<div class="upload-zone" id="uploadZone">
+  <div class="icon" style="font-size:2rem;">📂</div>
+  <p>请选择本地保存的政府网站 HTML 文件</p>
+  <label for="fileInput">📎 点击选择文件</label>
+  <input type="file" id="fileInput" accept=".html,.htm">
+  <p class="hint">例如：江苏省人民政府 要闻动态.html</p>
+</div>
+
+<!-- 主内容区（初始隐藏） -->
+<div id="appContent" style="display:none;">
+
+  <!-- Tab 切换 -->
+  <div class="tab-bar" id="tabBar"></div>
+
+  <!-- 双栏区域 -->
+  <div class="main-content">
+    <!-- 新闻列表 -->
+    <div class="news-list-panel">
+      <ul class="news-list" id="newsList"></ul>
+      <div class="empty-state" id="emptyState" style="display:none;">
+        <div class="icon">📭</div>
+        <p>该分类暂无新闻</p>
+      </div>
+    </div>
+
+    <!-- 卡片预览面板 -->
+    <div class="card-panel" id="cardPanel">
+      <h3>🎨 卡片预览</h3>
+      <div class="card-preview" id="cardPreview">
+        <div class="placeholder" id="cardPlaceholder">👈 点击新闻旁的 [卡片] 按钮</div>
+        <canvas id="cardCanvas" style="display:none;"></canvas>
+        <img id="cardImg" style="display:none;" alt="预览">
+      </div>
+      <div class="card-config">
+        <div>
+          <label>比例</label>
+          <select id="ratioSelect">
+            <option value="16:9">16:9 (横版)</option>
+            <option value="4:3">4:3 (横版)</option>
+            <option value="1:1">1:1 (方形)</option>
+            <option value="3:4">3:4 (竖版)</option>
+            <option value="9:16">9:16 (竖版)</option>
+          </select>
+        </div>
+        <div>
+          <label>配色</label>
+          <select id="colorSelect">
+            <option value="gov-red">🔴 政务红</option>
+            <option value="gov-blue">🔵 政务蓝</option>
+            <option value="classic-black">⚫ 经典黑</option>
+            <option value="fresh-green">🟢 清新绿</option>
+          </select>
+        </div>
+        <button class="btn-download" id="btnDownload" disabled>⬇ 下载卡片 PNG</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// 全局状态
+// ============================================================
+const state = {
+  newsData: null,        // { tabs: [...] }
+  activeTab: 0,
+  selectedNews: null,    // { tabIdx, newsIdx, news }
+  config: {
+    ratio: '16:9',
+    colorScheme: 'gov-red',
+    baseWidth: 1080
+  }
+};
+
+// ============================================================
+// 配色方案
+// ============================================================
+const COLOR_SCHEMES = {
+  'gov-red':     { bg: '#C41E3A', text: '#FFFFFF', accent: '#D4A843', subtitle: 'rgba(255,255,255,0.85)' },
+  'gov-blue':    { bg: '#1B3A5C', text: '#FFFFFF', accent: '#5BA0D0', subtitle: 'rgba(255,255,255,0.85)' },
+  'classic-black': { bg: '#1A1A1A', text: '#FFFFFF', accent: '#D4A843', subtitle: 'rgba(255,255,255,0.75)' },
+  'fresh-green': { bg: '#2D5016', text: '#FFFFFF', accent: '#8BC34A', subtitle: 'rgba(255,255,255,0.85)' }
+};
+
+// ============================================================
+// 比例解析
+// ============================================================
+function parseRatio(ratioStr) {
+  const [w, h] = ratioStr.split(':').map(Number);
+  return { w, h };
+}
+
+// ============================================================
+// Toast
+// ============================================================
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ============================================================
+// 文件加载 & 解析
+// ============================================================
+document.getElementById('fileInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const html = ev.target.result;
+      state.newsData = parseNewsHtml(html);
+      state.activeTab = 0;
+      state.selectedNews = null;
+
+      document.getElementById('uploadZone').style.display = 'none';
+      document.getElementById('appContent').style.display = '';
+
+      renderTabBar();
+      renderNewsList();
+      resetCardPreview();
+      showToast(`✅ 成功解析 ${state.newsData.tabs.reduce((s, t) => s + t.news.length, 0)} 条新闻`);
+    } catch (err) {
+      console.error('解析失败:', err);
+      showToast('❌ HTML 解析失败，请确认选择了正确的文件');
+    }
+  };
+  reader.readAsText(file, 'UTF-8');
+});
+
+// ============================================================
+// HTML 解析器 (NewsParser)
+// ============================================================
+function parseNewsHtml(html) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, 'text/html');
+
+  // 定位 ul.section-01-list
+  const listUl = doc.querySelector('ul.section-01-list');
+  if (!listUl) throw new Error('未找到新闻列表容器 ul.section-01-list');
+
+  // 三个 tab 的 li
+  const tabLis = listUl.querySelectorAll(':scope > li');
+  const tabNames = ['要闻关注', '部门资讯', '地方动态'];
+  const tabIds = ['yaowen_guanzhu', 'bumen_zixun', 'difang_dongtai'];
+  const tabUrls = [
+    'https://www.jiangsu.gov.cn/col/col60096/index.html',
+    'https://www.jiangsu.gov.cn/col/col60085/index.html',
+    'https://www.jiangsu.gov.cn/col/col33718/index.html'
+  ];
+
+  const tabs = [];
+
+  tabLis.forEach((li, idx) => {
+    if (idx >= tabNames.length) return;
+
+    const newsItems = [];
+    const items = li.querySelectorAll('.section-01-list-lr');
+
+    items.forEach(item => {
+      const linkEl = item.querySelector('.section-01-list-lf > a');
+      const summaryEl = item.querySelector('.section-01-list-lf > p');
+      const insEl = item.querySelector('.section-01-list-lf > ins');
+
+      if (!linkEl) return;
+
+      const title = (insEl ? insEl.textContent.trim() : linkEl.textContent.trim());
+      let url = linkEl.getAttribute('href') || '';
+
+      // 补全相对路径
+      if (url && !url.startsWith('http')) {
+        url = 'https://www.jiangsu.gov.cn' + (url.startsWith('/') ? '' : '/') + url;
+      }
+
+      // 从 URL 提取日期
+      const dateMatch = url.match(/\/art\/(\d{4})\/(\d{1,2})\/(\d{1,2})\//);
+      const date = dateMatch
+        ? `${dateMatch[1]}-${dateMatch[2].padStart(2,'0')}-${dateMatch[3].padStart(2,'0')}`
+        : '';
+
+      // 从 URL 提取 ID
+      const idMatch = url.match(/art_\d+_\d+/);
+      const id = idMatch ? idMatch[0] : `news_${idx}_${newsItems.length}`;
+
+      const summary = summaryEl ? summaryEl.textContent.trim() : '';
+
+      newsItems.push({ id, title, url, date, summary });
+    });
+
+    if (newsItems.length > 0) {
+      tabs.push({
+        tabId: tabIds[idx],
+        tabName: tabNames[idx],
+        tabUrl: tabUrls[idx],
+        news: newsItems
+      });
+    }
+  });
+
+  return {
+    fetchTime: new Date().toISOString(),
+    sourceName: '江苏省人民政府',
+    sourceUrl: 'https://www.jiangsu.gov.cn/col/col33686/index.html',
+    tabs
+  };
+}
+
+// ============================================================
+// Tab Bar 渲染
+// ============================================================
+function renderTabBar() {
+  const bar = document.getElementById('tabBar');
+  bar.innerHTML = state.newsData.tabs.map((tab, i) =>
+    `<button class="tab-btn${i === state.activeTab ? ' active' : ''}" data-idx="${i}">
+      ${tab.tabName}<span class="count">(${tab.news.length})</span>
+    </button>`
+  ).join('');
+
+  bar.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      state.activeTab = parseInt(this.dataset.idx);
+      state.selectedNews = null;
+      renderTabBar();
+      renderNewsList();
+      resetCardPreview();
+    });
+  });
+}
+
+// ============================================================
+// 新闻列表渲染
+// ============================================================
+function renderNewsList() {
+  const list = document.getElementById('newsList');
+  const empty = document.getElementById('emptyState');
+  const tab = state.newsData.tabs[state.activeTab];
+
+  if (!tab || tab.news.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = '';
+    return;
+  }
+
+  empty.style.display = 'none';
+
+  list.innerHTML = tab.news.map((item, i) => {
+    const isSelected = state.selectedNews && state.selectedNews.newsIdx === i && state.selectedNews.tabIdx === state.activeTab;
+    const dateParts = item.date ? item.date.split('-') : [];
+    const monthDay = dateParts.length === 3 ? `${parseInt(dateParts[1])}/${parseInt(dateParts[2])}` : '';
+
+    return `
+      <li class="news-item${isSelected ? ' selected' : ''}">
+        <div class="date">
+          ${monthDay ? `<span class="day">${dateParts[2]}</span>${monthDay.replace('/','月')}日` : ''}
+        </div>
+        <div class="title">${escapeHtml(item.title)}</div>
+        <div class="actions">
+          <button class="btn btn-card" data-action="card" data-idx="${i}">卡片</button>
+          <button class="btn" data-action="open" data-idx="${i}">原文 ↗</button>
+        </div>
+      </li>
+    `;
+  }).join('');
+
+  // 事件绑定
+  list.querySelectorAll('.news-item').forEach((li, i) => {
+    li.addEventListener('click', function(e) {
+      // 如果点击的是按钮，不触发选中
+      if (e.target.tagName === 'BUTTON') return;
+
+      const wasSelected = state.selectedNews && state.selectedNews.tabIdx === state.activeTab && state.selectedNews.newsIdx === i;
+      if (wasSelected) {
+        state.selectedNews = null;
+        resetCardPreview();
+      } else {
+        state.selectedNews = { tabIdx: state.activeTab, newsIdx: i, news: tab.news[i] };
+        renderCard();
+      }
+      renderNewsList();
+    });
+  });
+
+  list.querySelectorAll('.btn').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const idx = parseInt(this.dataset.idx);
+      const news = tab.news[idx];
+      const action = this.dataset.action;
+
+      if (action === 'open') {
+        window.open(news.url, '_blank');
+      } else if (action === 'card') {
+        state.selectedNews = { tabIdx: state.activeTab, newsIdx: idx, news };
+        renderNewsList();
+        renderCard();
+      }
+    });
+  });
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ============================================================
+// 卡片渲染 (Canvas)
+// ============================================================
+function renderCard() {
+  if (!state.selectedNews) return;
+
+  const { news } = state.selectedNews;
+  const tab = state.newsData.tabs[state.selectedNews.tabIdx];
+  const config = state.config;
+  const colors = COLOR_SCHEMES[config.colorScheme];
+  const ratio = parseRatio(config.ratio);
+
+  // 计算 Canvas 尺寸
+  const baseW = config.baseWidth;
+  const baseH = Math.round(baseW * ratio.h / ratio.w);
+
+  const canvas = document.getElementById('cardCanvas');
+  const img = document.getElementById('cardImg');
+  const placeholder = document.getElementById('cardPlaceholder');
+
+  canvas.width = baseW;
+  canvas.height = baseH;
+  canvas.style.display = '';
+  img.style.display = 'none';
+  placeholder.style.display = 'none';
+
+  const ctx = canvas.getContext('2d');
+
+  // 1. 背景
+  ctx.fillStyle = colors.bg;
+  ctx.fillRect(0, 0, baseW, baseH);
+
+  // 2. 顶部装饰线
+  ctx.fillStyle = colors.accent;
+  ctx.fillRect(Math.round(baseW * 0.15), Math.round(baseH * 0.22), Math.round(baseW * 0.7), 3);
+
+  // 3. 标题文字（自动换行 + 居中）
+  const titleFontSize = Math.round(baseW * 0.045);
+  const maxTextWidth = Math.round(baseW * 0.75);
+  const lineHeight = Math.round(titleFontSize * 1.6);
+
+  ctx.fillStyle = colors.text;
+  ctx.font = `bold ${titleFontSize}px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "SimHei", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const lines = wrapText(ctx, news.title, maxTextWidth);
+
+  // 如果行数太多，缩小字号
+  let actualFontSize = titleFontSize;
+  if (lines.length > 4) {
+    actualFontSize = Math.round(titleFontSize * 0.75);
+    ctx.font = `bold ${actualFontSize}px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "SimHei", sans-serif`;
+    const reLines = wrapText(ctx, news.title, maxTextWidth);
+    lines.length = 0;
+    lines.push(...reLines);
+  }
+
+  const titleStartY = Math.round(baseH * 0.4);
+  const actualLineHeight = Math.round(actualFontSize * 1.6);
+
+  lines.forEach((line, i) => {
+    ctx.fillText(line, Math.round(baseW / 2), titleStartY + i * actualLineHeight);
+  });
+
+  // 4. 底部分隔线 + 来源信息
+  const bottomY = Math.round(baseH * 0.82);
+  ctx.fillStyle = colors.accent;
+  ctx.fillRect(Math.round(baseW * 0.3), bottomY, Math.round(baseW * 0.4), 2);
+
+  const infoFontSize = Math.round(baseW * 0.025);
+  ctx.font = `${infoFontSize}px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif`;
+  ctx.fillStyle = colors.subtitle;
+
+  const infoText = `${news.date || ''}  ·  来源：${state.newsData.sourceName} · ${tab.tabName}`;
+  ctx.fillText(infoText, Math.round(baseW / 2), bottomY + Math.round(baseH * 0.07));
+
+  // 5. 更新预览图
+  const dataUrl = canvas.toDataURL('image/png');
+  img.src = dataUrl;
+  img.style.display = '';
+  canvas.style.display = 'none';
+
+  document.getElementById('btnDownload').disabled = false;
+}
+
+// 文字自动换行
+function wrapText(ctx, text, maxWidth) {
+  const lines = [];
+  let currentLine = '';
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    const testLine = currentLine + char;
+    const metrics = ctx.measureText(testLine);
+
+    if (metrics.width > maxWidth && currentLine.length > 0) {
+      lines.push(currentLine);
+      currentLine = char;
+    } else {
+      currentLine = testLine;
+    }
+  }
+
+  if (currentLine) lines.push(currentLine);
+  return lines.length > 0 ? lines : [text];
+}
+
+function resetCardPreview() {
+  const canvas = document.getElementById('cardCanvas');
+  const img = document.getElementById('cardImg');
+  const placeholder = document.getElementById('cardPlaceholder');
+
+  canvas.style.display = 'none';
+  img.style.display = 'none';
+  placeholder.style.display = '';
+  document.getElementById('btnDownload').disabled = true;
+}
+
+// ============================================================
+// 卡片配置变更
+// ============================================================
+document.getElementById('ratioSelect').addEventListener('change', function() {
+  state.config.ratio = this.value;
+  if (state.selectedNews) renderCard();
+});
+
+document.getElementById('colorSelect').addEventListener('change', function() {
+  state.config.colorScheme = this.value;
+  if (state.selectedNews) renderCard();
+});
+
+// ============================================================
+// 下载卡片
+// ============================================================
+document.getElementById('btnDownload').addEventListener('click', function() {
+  const canvas = document.getElementById('cardCanvas');
+  if (!canvas || canvas.style.display === 'none') return;
+
+  canvas.toBlob(function(blob) {
+    if (!blob) {
+      showToast('❌ 生成失败，请重试');
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const news = state.selectedNews ? state.selectedNews.news : null;
+    const title = news ? news.title.slice(0, 30) : '卡片';
+    const ratio = state.config.ratio.replace(':', '-');
+    a.download = `${title}_${ratio}.png`;
+    a.href = url;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('✅ 卡片已下载');
+  }, 'image/png', 1.0);
+});
+</script>
+
+</body>
+</html>

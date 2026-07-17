@@ -1,0 +1,111 @@
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --red: #C41E3A;
+  --red-dark: #A01830;
+  --bg: #F5F5F5;
+  --text: #1A1A1A;
+  --text-secondary: #666;
+  --border: #E0E0E0;
+  --font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-family);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root { min-height: 100vh; }
+
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+
+/* 错误横幅 */
+.error-banner {
+  background: #FFF3CD;
+  border-bottom: 1px solid #FFC107;
+  padding: 10px 5%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: #856404;
+}
+
+.error-icon { flex-shrink: 0; }
+.error-text { flex: 1; }
+
+.error-retry-btn {
+  padding: 4px 14px;
+  border: 1px solid #856404;
+  border-radius: 6px;
+  background: #fff;
+  color: #856404;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.error-retry-btn:hover { background: #856404; color: #fff; }
+
+/* 首次加载 */
+.first-load {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  color: #999;
+}
+
+.first-load-icon { font-size: 3rem; margin-bottom: 16px; }
+.first-load p { font-size: 1rem; }
+
+.first-load-hint {
+  font-size: 0.85rem !important;
+  margin-top: 8px;
+  max-width: 400px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.first-load-error .first-load-icon { color: #C41E3A; }
+.first-load-error p { color: #666; }
+
+/* 主内容 */
+.main-content {
+  display: flex;
+  gap: 24px;
+  margin: 20px 5%;
+  flex: 1;
+}
+
+.news-section { flex: 1; min-width: 0; }
+
+@media (max-width: 768px) {
+  .main-content {
+    flex-direction: column;
+    margin: 12px 3%;
+    gap: 0;
+  }
+  .error-banner {
+    padding: 8px 3%;
+    font-size: 0.82rem;
+    flex-wrap: wrap;
+  }
+}

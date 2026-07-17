@@ -1,0 +1,89 @@
+.header {
+  background: linear-gradient(135deg, #C41E3A, #A01830);
+  color: #fff;
+  padding: 0 5%;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(196, 30, 58, 0.3);
+}
+
+.header-left { display: flex; align-items: center; gap: 10px; }
+
+.header-title { font-size: 1.15rem; font-weight: 600; letter-spacing: 0.5px; }
+
+.header-source {
+  font-size: 0.75rem;
+  background: rgba(255,255,255,0.2);
+  padding: 2px 10px;
+  border-radius: 12px;
+}
+
+.header-count {
+  font-size: 0.75rem;
+  background: rgba(255,255,255,0.15);
+  padding: 2px 10px;
+  border-radius: 12px;
+}
+
+.header-right { display: flex; align-items: center; gap: 6px; }
+
+.header-cache-badge {
+  font-size: 0.68rem;
+  background: rgba(255,193,7,0.25);
+  color: #FFD54F;
+  padding: 2px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,193,7,0.4);
+}
+
+.header-icon-btn {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.25);
+  color: #fff;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.header-icon-btn:hover { background: rgba(255,255,255,0.25); }
+
+.header-refresh-btn {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.25);
+  color: #fff;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.header-refresh-btn:hover { background: rgba(255,255,255,0.25); }
+.header-refresh-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.spinning { animation: spin 1s linear infinite; }
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+  .header { padding: 0 3%; }
+  .header-title { font-size: 1rem; }
+}

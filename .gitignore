@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+tmp_*.html
+
+# 本地保存的政府网站HTML（体积大，非源码）
+江苏省人民政府*
+中央政府*
+新华网时政*
+线上抓取.html
