@@ -1,0 +1,20 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/jiangsu",
+      "destination": "https://www.jiangsu.gov.cn/col/col33686/index.html"
+    },
+    {
+      "source": "/api/central",
+      "destination": "https://www.gov.cn/"
+    },
+    {
+      "source": "/api/xinhua",
+      "destination": "https://www.news.cn/politics/szlb/index.html"
+    },
+    {
+      "source": "/api/deepseek",
+      "destination": "https://api.deepseek.com/v1/chat/completions"
+    }
+  ]
+}
